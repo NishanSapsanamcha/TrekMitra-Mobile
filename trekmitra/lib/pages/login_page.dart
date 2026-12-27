@@ -3,6 +3,7 @@ import 'package:trekmitra/app_colors.dart';
 import 'package:trekmitra/models/user_model.dart';
 import 'package:trekmitra/pages/dashboard_page.dart';
 import 'package:trekmitra/pages/signup_page.dart';
+import 'package:trekmitra/view_models/login_view_model.dart';
 import 'package:trekmitra/widgets/my_button_widget.dart';
 import 'package:trekmitra/widgets/my_pill_widget.dart';
 import 'package:trekmitra/widgets/my_textformfield_widget.dart';
@@ -22,7 +23,7 @@ class _LoginPageState extends State<LoginPage> {
   // Key
   final _globalKey = GlobalKey<FormState>();
 
-  bool rememberMe = false;
+  final viewModel = LoginViewModel();
 
   final _gap = SizedBox(height: 16);
 
@@ -43,11 +44,20 @@ class _LoginPageState extends State<LoginPage> {
   }
 
   // Sign in button thichda
-  void login() {
+  Future<void> login() async {
+    if (viewModel.isLoading) return;
     if (!_globalKey.currentState!.validate()) return;
 
-    // Sprint 1: backend chaina, validate bhayepachi dashboard ma jane
-    showMessage("Login successful");
+    final user = await viewModel.login(
+      emailController.text,
+      passwordController.text,
+    );
+    if (!mounted) return;
+    if (user == null) {
+      showMessage("Wrong email or password");
+      return;
+    }
+
     Navigator.pushReplacement(
       context,
       MaterialPageRoute(builder: (context) => const DashboardPage()),
@@ -56,21 +66,22 @@ class _LoginPageState extends State<LoginPage> {
 
   // Signup page ma jane, pharkida user data aaucha
   Future<void> goToSignup() async {
-    final UserModel? user = await Navigator.push<UserModel>(
+    final String? email = await Navigator.push<String>(
       context,
       MaterialPageRoute(builder: (context) => const SignupPage()),
     );
-    if (user == null || !mounted) return;
+    if (email == null || !mounted) return;
 
     // Signup gareko email auto fill garne
-    emailController.text = user.email;
-    showMessage("Account created for ${user.fullName}. Please sign in.");
+    emailController.text = email;
+    showMessage("Account created. Please sign in.");
   }
 
   @override
   void dispose() {
     emailController.dispose();
     passwordController.dispose();
+    viewModel.dispose();
     super.dispose();
   }
 
@@ -112,7 +123,7 @@ class _LoginPageState extends State<LoginPage> {
                   ),
                 ),
                 Text(
-                  "Sign in to access your offline trek logs",
+                  "Sign in to explore treks in Nepal",
                   textAlign: TextAlign.center,
                   style: TextStyle(fontSize: 14, color: AppColors.textGrey),
                 ),
@@ -156,17 +167,17 @@ class _LoginPageState extends State<LoginPage> {
                     SizedBox(
                       width: 24,
                       height: 24,
-                      child: Checkbox(
-                        value: rememberMe,
-                        activeColor: AppColors.primary,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(3),
+                      child: ListenableBuilder(
+                        listenable: viewModel,
+                        builder: (context, _) => Checkbox(
+                          value: viewModel.rememberMe,
+                          activeColor: AppColors.primary,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(3),
+                          ),
+                          onChanged: (value) =>
+                              viewModel.setRememberMe(value ?? false),
                         ),
-                        onChanged: (value) {
-                          setState(() {
-                            rememberMe = value ?? false;
-                          });
-                        },
                       ),
                     ),
                     SizedBox(width: 8),
@@ -197,7 +208,7 @@ class _LoginPageState extends State<LoginPage> {
                 Center(
                   child: MyPillWidget(
                     icon: Icons.check_circle_outline,
-                    text: "100% Offline Vault Sync Enabled",
+                    text: "Trek information in one place",
                   ),
                 ),
                 SizedBox(height: 48),
@@ -223,7 +234,7 @@ class _LoginPageState extends State<LoginPage> {
                 Center(
                   child: MyPillWidget(
                     icon: Icons.security,
-                    text: "Data encrypted on this device • Zero cloud requirement",
+                    text: "Your account is saved on this device",
                     backgroundColor: AppColors.card,
                     textColor: AppColors.textLight,
                   ),

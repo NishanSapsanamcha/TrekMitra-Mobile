@@ -131,8 +131,9 @@ class UserModel {
     final error = validateRequired(value, "email");
     if (error != null) return error;
     final emailRegex = RegExp(r'^[\w.+-]+@[\w-]+(\.[\w-]+)+$');
-    if (!emailRegex.hasMatch(value!.trim()))
+    if (!emailRegex.hasMatch(value!.trim())) {
       return "Please enter a valid email";
+    }
     return null;
   }
 

@@ -65,7 +65,7 @@ class MyMountainWidget extends StatelessWidget {
             // Pahad (mountains) code le draw gareko
             Positioned.fill(child: CustomPaint(painter: _MountainPainter())),
 
-            // Mathi baya ko "Offline engine ready" pill
+            // Mathi baya ko "Explore Nepal" pill
             Positioned(
               left: 12,
               top: 12,
@@ -88,7 +88,7 @@ class MyMountainWidget extends StatelessWidget {
                     ),
                     SizedBox(width: 6),
                     Text(
-                      "OFFLINE ENGINE READY",
+                      "EXPLORE NEPAL",
                       style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w600,

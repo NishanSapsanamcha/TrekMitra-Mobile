@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:trekmitra/app_colors.dart';
-import 'package:trekmitra/models/local_auth_model.dart';
 import 'package:trekmitra/models/user_model.dart';
+import 'package:trekmitra/view_models/signup_view_model.dart';
 import 'package:trekmitra/widgets/my_button_widget.dart';
 import 'package:trekmitra/widgets/my_dropdown_widget.dart';
 import 'package:trekmitra/widgets/my_pill_widget.dart';
@@ -23,8 +23,7 @@ class _SignupPageState extends State<SignupPage> {
       TextEditingController();
   final TextEditingController answerController = TextEditingController();
 
-  // Chaneko security question
-  String? selectedQuestion;
+  final viewModel = SignupViewModel();
 
   // Key
   final _globalKey = GlobalKey<FormState>();
@@ -35,21 +34,16 @@ class _SignupPageState extends State<SignupPage> {
   Future<void> signup() async {
     if (!_globalKey.currentState!.validate()) return;
 
-    // Model ma data rakhne (password ra answer hash huncha)
-    final UserModel user = UserModel.create(
+    await viewModel.signUp(
       fullName: fullNameController.text,
       email: emailController.text,
       password: passwordController.text,
-      securityQuestion: selectedQuestion!,
       securityAnswer: answerController.text,
     );
-
-    // Phone ma save garne
-    await LocalAuthModel.saveUser(user);
     if (!mounted) return;
 
-    // Login page ma user pathaune
-    Navigator.pop(context, user);
+    // Login page ma email pathaune
+    Navigator.pop(context, emailController.text.trim().toLowerCase());
   }
 
   @override
@@ -59,6 +53,7 @@ class _SignupPageState extends State<SignupPage> {
     passwordController.dispose();
     confirmPasswordController.dispose();
     answerController.dispose();
+    viewModel.dispose();
     super.dispose();
   }
 
@@ -83,7 +78,7 @@ class _SignupPageState extends State<SignupPage> {
                     Spacer(),
                     MyPillWidget(
                       icon: Icons.check_circle_outline,
-                      text: "OFFLINE READY",
+                      text: "TREK GUIDE",
                       backgroundColor: AppColors.lightGreen,
                       textColor: Color(0xFF002204),
                     ),
@@ -120,12 +115,12 @@ class _SignupPageState extends State<SignupPage> {
                   ],
                 ), // Row
                 Text(
-                  "Set up your local offline profile",
+                  "Set up your TrekMitra profile",
                   style: TextStyle(fontSize: 14, color: AppColors.textGrey),
                 ),
                 SizedBox(height: 24),
 
-                // Himalayan Expedition Vault card
+                // Trek info card
                 Container(
                   padding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                   decoration: BoxDecoration(
@@ -153,7 +148,7 @@ class _SignupPageState extends State<SignupPage> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              "Himalayan Expedition Vault",
+                              "Explore the Himalayas",
                               style: TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w600,
@@ -162,7 +157,7 @@ class _SignupPageState extends State<SignupPage> {
                               ),
                             ),
                             Text(
-                              "Mesh-ready peer telemetry & SOS sync",
+                              "Routes, permits, costs and best seasons",
                               style: TextStyle(
                                 fontSize: 11,
                                 fontWeight: FontWeight.w500,
@@ -211,7 +206,7 @@ class _SignupPageState extends State<SignupPage> {
                 // Password
                 MyTextFormFieldWidget(
                   controller: passwordController,
-                  labelText: "Master Password",
+                  labelText: "Password",
                   hintText: "At least 8 characters",
                   prefixIcon: Icons.lock_outline,
                   isObscure: true,
@@ -234,20 +229,19 @@ class _SignupPageState extends State<SignupPage> {
                 _gap,
 
                 // Security question (pachi password reset ko lagi)
-                MyDropdownWidget(
-                  labelText: "Security Question",
-                  hintText: "Choose a question",
-                  prefixIcon: Icons.help_outline,
-                  items: securityQuestions,
-                  value: selectedQuestion,
-                  onChanged: (value) {
-                    setState(() {
-                      selectedQuestion = value;
-                    });
-                  },
-                  validator: (value) => value == null
-                      ? "Please choose a security question"
-                      : null,
+                ListenableBuilder(
+                  listenable: viewModel,
+                  builder: (context, _) => MyDropdownWidget(
+                    labelText: "Security Question",
+                    hintText: "Choose a question",
+                    prefixIcon: Icons.help_outline,
+                    items: securityQuestions,
+                    value: viewModel.selectedQuestion,
+                    onChanged: viewModel.selectQuestion,
+                    validator: (value) => value == null
+                        ? "Please choose a security question"
+                        : null,
+                  ),
                 ),
                 _gap,
 
@@ -263,7 +257,7 @@ class _SignupPageState extends State<SignupPage> {
 
                 // Register button
                 MyButtonWidget(
-                  text: "Register & Cache Keys",
+                  text: "Register",
                   icon: Icons.hiking,
                   onPressed: signup,
                 ),
@@ -301,7 +295,7 @@ class _SignupPageState extends State<SignupPage> {
                     SizedBox(width: 6),
                     Flexible(
                       child: Text(
-                        "Your health and identity data stays strictly local on device.",
+                        "Your account details are saved only on this device.",
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           fontSize: 11,
