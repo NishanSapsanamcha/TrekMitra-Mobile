@@ -53,7 +53,7 @@ class _SplashPageState extends State<SplashPage> {
             ),
             SizedBox(height: 4),
             Text(
-              "Your offline trekking safety companion",
+              "Your guide to treks in Nepal",
               style: TextStyle(fontSize: 14, color: AppColors.textGrey),
             ),
             SizedBox(height: 32),
