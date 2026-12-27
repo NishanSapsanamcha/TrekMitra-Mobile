@@ -11,6 +11,7 @@ class SignupViewModel extends ChangeNotifier {
 
   // Chaneko security question
   String? selectedQuestion;
+  bool isLoading = false;
 
   void selectQuestion(String? value) {
     selectedQuestion = value;
@@ -22,13 +23,20 @@ class SignupViewModel extends ChangeNotifier {
     required String email,
     required String password,
     required String securityAnswer,
-  }) {
-    return _repository.signUp(
-      fullName: fullName,
-      email: email,
-      password: password,
-      securityQuestion: selectedQuestion!,
-      securityAnswer: securityAnswer,
-    );
+  }) async {
+    isLoading = true;
+    notifyListeners();
+    try {
+      await _repository.signUp(
+        fullName: fullName,
+        email: email,
+        password: password,
+        securityQuestion: selectedQuestion!,
+        securityAnswer: securityAnswer,
+      );
+    } finally {
+      isLoading = false;
+      notifyListeners();
+    }
   }
 }
