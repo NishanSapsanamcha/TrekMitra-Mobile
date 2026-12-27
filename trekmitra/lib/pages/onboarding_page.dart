@@ -1,12 +1,9 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:trekmitra/app_colors.dart';
 import 'package:trekmitra/pages/login_page.dart';
 import 'package:trekmitra/view_models/onboarding_view_model.dart';
 import 'package:trekmitra/widgets/my_button_widget.dart';
-import 'package:trekmitra/widgets/my_feature_tile_widget.dart';
 import 'package:trekmitra/widgets/my_mountain_widget.dart';
 
-// Page change huda state change huncha
 class OnboardingPage extends StatefulWidget {
   const OnboardingPage({super.key});
 
@@ -15,12 +12,8 @@ class OnboardingPage extends StatefulWidget {
 }
 
 class _OnboardingPageState extends State<OnboardingPage> {
-  // Controller
   final PageController _pageController = PageController();
-
   final viewModel = OnboardingViewModel();
-
-  final _gap = SizedBox(height: 8);
 
   void goToLogin() {
     Navigator.pushReplacement(
@@ -36,7 +29,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
       return;
     }
     _pageController.nextPage(
-      duration: Duration(milliseconds: 300),
+      duration: const Duration(milliseconds: 300),
       curve: Curves.easeInOut,
     );
   }
@@ -50,13 +43,20 @@ class _OnboardingPageState extends State<OnboardingPage> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return Scaffold(
       body: SafeArea(
         child: Padding(
-          padding: EdgeInsets.fromLTRB(16, 8, 16, 16),
+          padding: const EdgeInsets.all(16),
           child: Column(
             children: [
-              // Onboarding pages
+              Align(
+                alignment: Alignment.centerRight,
+                child: TextButton(
+                  onPressed: goToLogin,
+                  child: const Text("Skip"),
+                ),
+              ),
               Expanded(
                 child: PageView.builder(
                   controller: _pageController,
@@ -67,120 +67,63 @@ class _OnboardingPageState extends State<OnboardingPage> {
                     return SingleChildScrollView(
                       child: Column(
                         children: [
-                          // Mountain picture
-                          MyMountainWidget(
-                            badgeText: item.badgeText,
-                            badgeIcon: item.badgeIcon,
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(24),
+                            child: const MyMountainWidget(height: 320),
                           ),
-                          SizedBox(height: 12),
-
-                          // Title (pahilo page ma logo sanga)
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              if (index == 0) ...[
-                                Container(
-                                  width: 24,
-                                  height: 24,
-                                  decoration: BoxDecoration(
-                                    color: AppColors.darkGreen,
-                                    shape: BoxShape.circle,
-                                  ),
-                                  child: Icon(
-                                    Icons.explore,
-                                    size: 16,
-                                    color: Colors.white,
-                                  ),
-                                ),
-                                SizedBox(width: 6),
-                              ],
-                              Flexible(
-                                child: Text(
-                                  item.title,
-                                  textAlign: TextAlign.center,
-                                  style: TextStyle(
-                                    fontSize: 24,
-                                    fontWeight: FontWeight.bold,
-                                    letterSpacing: -0.6,
-                                    color: AppColors.textDark,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ), // Row
-                          SizedBox(height: 2),
+                          const SizedBox(height: 32),
+                          Text(
+                            item.title,
+                            textAlign: TextAlign.center,
+                            style: theme.textTheme.headlineMedium,
+                          ),
+                          const SizedBox(height: 8),
                           Text(
                             item.subtitle,
                             textAlign: TextAlign.center,
-                            style: TextStyle(
-                              fontSize: 14,
-                              color: AppColors.textGrey,
-                            ),
+                            style: theme.textTheme.bodyLarge,
                           ),
-                          SizedBox(height: 12),
-
-                          // Feature rows
-                          for (final feature in item.features) ...[
-                            MyFeatureTileWidget(feature: feature),
-                            _gap,
-                          ],
                         ],
-                      ), // Column
-                    ); // SingleChildScrollView
+                      ),
+                    );
                   },
-                ), // PageView.builder
-              ), // Expanded
+                ),
+              ),
+              // Page change huda dots ra button matra rebuild huncha
               ListenableBuilder(
                 listenable: viewModel,
                 builder: (context, _) => Column(
                   children: [
-                    // Dots indicator
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
-                      children: List.generate(viewModel.pages.length, (index) {
-                        return AnimatedContainer(
-                          duration: Duration(milliseconds: 300),
-                          margin: EdgeInsets.symmetric(horizontal: 4),
-                          height: 8,
-                          width: viewModel.currentIndex == index ? 24 : 8,
-                          decoration: BoxDecoration(
-                            color: viewModel.currentIndex == index
-                                ? AppColors.primary
-                                : AppColors.pill,
-                            borderRadius: BorderRadius.circular(8),
+                      children: [
+                        for (var i = 0; i < viewModel.pages.length; i++)
+                          AnimatedContainer(
+                            duration: const Duration(milliseconds: 300),
+                            margin: const EdgeInsets.symmetric(horizontal: 4),
+                            height: 8,
+                            width: viewModel.currentIndex == i ? 24 : 8,
+                            decoration: BoxDecoration(
+                              color: viewModel.currentIndex == i
+                                  ? theme.colorScheme.primary
+                                  : theme.colorScheme.outlineVariant,
+                              borderRadius: BorderRadius.circular(8),
+                            ),
                           ),
-                        ); // AnimatedContainer
-                      }),
-                    ), // Row
-                    SizedBox(height: 16),
-
-                    // Next / Get Started button
+                      ],
+                    ),
+                    const SizedBox(height: 24),
                     MyButtonWidget(
                       text: viewModel.isLastPage ? "Get Started" : "Next",
-                      showArrow: true,
                       onPressed: nextPage,
                     ),
                   ],
                 ),
               ),
-              SizedBox(height: 6),
-
-              // Sign in link
-              TextButton(
-                onPressed: goToLogin,
-                child: Text(
-                  "I already have an account • Sign In",
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.primary,
-                  ),
-                ),
-              ),
             ],
-          ), // Column
-        ), // Padding
-      ), // SafeArea
-    ); // Scaffold
+          ),
+        ),
+      ),
+    );
   }
 }
