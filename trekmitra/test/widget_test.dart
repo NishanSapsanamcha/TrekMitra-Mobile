@@ -51,4 +51,22 @@ void main() {
     await signIn(tester, "password123");
     expect(find.byType(DashboardPage), findsOneWidget);
   });
+
+  testWidgets("dashboard searches and saves treks", (tester) async {
+    await signUp();
+    await signIn(tester, "password123");
+
+    await tester.tap(find.text("Explore"));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), "langtang");
+    await tester.pumpAndSettle();
+    expect(find.text("Langtang Valley"), findsOneWidget);
+    expect(find.text("Everest Base Camp"), findsNothing);
+
+    await tester.tap(find.byTooltip("Save trek"));
+    await tester.tap(find.text("Saved"));
+    await tester.pumpAndSettle();
+    expect(find.text("Langtang Valley"), findsOneWidget);
+    expect(find.byTooltip("Remove from saved"), findsOneWidget);
+  });
 }
