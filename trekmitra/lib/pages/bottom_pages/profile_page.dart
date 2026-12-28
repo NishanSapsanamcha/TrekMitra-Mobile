@@ -4,8 +4,8 @@ import 'package:trekmitra/pages/login_page.dart';
 import 'package:trekmitra/widgets/my_button_widget.dart';
 import 'package:trekmitra/widgets/my_header_widget.dart';
 
-class ProfileTab extends StatelessWidget {
-  const ProfileTab({super.key, required this.user});
+class ProfilePage extends StatelessWidget {
+  const ProfilePage({super.key, required this.user});
 
   final UserModel user;
 

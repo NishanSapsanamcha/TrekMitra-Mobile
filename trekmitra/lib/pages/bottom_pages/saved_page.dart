@@ -2,8 +2,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:trekmitra/view_models/dashboard_view_model.dart';
 import 'package:trekmitra/widgets/my_trek_list_widget.dart';
 
-class SavedTab extends StatelessWidget {
-  const SavedTab({super.key, required this.viewModel});
+class SavedPage extends StatelessWidget {
+  const SavedPage({super.key, required this.viewModel});
 
   final DashboardViewModel viewModel;
 

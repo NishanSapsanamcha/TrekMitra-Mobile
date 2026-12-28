@@ -3,8 +3,8 @@ import 'package:trekmitra/models/user_model.dart';
 import 'package:trekmitra/view_models/dashboard_view_model.dart';
 import 'package:trekmitra/widgets/my_trek_list_widget.dart';
 
-class HomeTab extends StatelessWidget {
-  const HomeTab({super.key, required this.viewModel, required this.user});
+class HomePage extends StatelessWidget {
+  const HomePage({super.key, required this.viewModel, required this.user});
 
   final DashboardViewModel viewModel;
   final UserModel user;

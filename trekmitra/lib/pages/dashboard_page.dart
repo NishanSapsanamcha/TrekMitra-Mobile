@@ -1,9 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:trekmitra/models/user_model.dart';
-import 'package:trekmitra/pages/tabs/explore_tab.dart';
-import 'package:trekmitra/pages/tabs/home_tab.dart';
-import 'package:trekmitra/pages/tabs/profile_tab.dart';
-import 'package:trekmitra/pages/tabs/saved_tab.dart';
+import 'package:trekmitra/pages/bottom_pages/explore_page.dart';
+import 'package:trekmitra/pages/bottom_pages/home_page.dart';
+import 'package:trekmitra/pages/bottom_pages/profile_page.dart';
+import 'package:trekmitra/pages/bottom_pages/saved_page.dart';
 import 'package:trekmitra/view_models/dashboard_view_model.dart';
 
 class DashboardPage extends StatefulWidget {
@@ -36,10 +36,10 @@ class _DashboardPageState extends State<DashboardPage> {
         body: IndexedStack(
           index: viewModel.tabIndex,
           children: [
-            HomeTab(viewModel: viewModel, user: widget.user),
-            ExploreTab(viewModel: viewModel),
-            SavedTab(viewModel: viewModel),
-            ProfileTab(user: widget.user),
+            HomePage(viewModel: viewModel, user: widget.user),
+            ExplorePage(viewModel: viewModel),
+            SavedPage(viewModel: viewModel),
+            ProfilePage(user: widget.user),
           ],
         ),
         bottomNavigationBar: NavigationBar(

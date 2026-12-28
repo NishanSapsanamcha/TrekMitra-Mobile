@@ -3,8 +3,8 @@ import 'package:trekmitra/view_models/dashboard_view_model.dart';
 import 'package:trekmitra/widgets/my_input_decoration.dart';
 import 'package:trekmitra/widgets/my_trek_list_widget.dart';
 
-class ExploreTab extends StatelessWidget {
-  const ExploreTab({super.key, required this.viewModel});
+class ExplorePage extends StatelessWidget {
+  const ExplorePage({super.key, required this.viewModel});
 
   final DashboardViewModel viewModel;
 
