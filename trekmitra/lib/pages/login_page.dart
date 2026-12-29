@@ -1,10 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:trekmitra/models/user_model.dart';
 import 'package:trekmitra/pages/dashboard_page.dart';
+import 'package:trekmitra/pages/forgot_password_page.dart';
 import 'package:trekmitra/pages/signup_page.dart';
 import 'package:trekmitra/view_models/login_view_model.dart';
 import 'package:trekmitra/widgets/my_button_widget.dart';
-import 'package:trekmitra/widgets/my_header_widget.dart';
+import 'package:trekmitra/widgets/my_google_button_widget.dart';
+import 'package:trekmitra/widgets/my_auth_layout_widget.dart';
 import 'package:trekmitra/widgets/my_textformfield_widget.dart';
 
 class LoginPage extends StatefulWidget {
@@ -58,6 +60,15 @@ class _LoginPageState extends State<LoginPage> {
     showMessage("Account created. Please sign in.");
   }
 
+  void goToForgotPassword() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => ForgotPasswordPage(email: emailController.text),
+      ),
+    );
+  }
+
   @override
   void dispose() {
     emailController.dispose();
@@ -68,73 +79,65 @@ class _LoginPageState extends State<LoginPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
-            child: Form(
-              key: _formKey,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
+    return MyAuthLayoutWidget(
+      image: "assets/images/onboarding_discover.jpg",
+      title: "Welcome back",
+      subtitle: "Sign in to plan your next trek",
+      child: Form(
+        key: _formKey,
+        child: Column(
+          children: [
+            MyTextFormFieldWidget(
+              controller: emailController,
+              labelText: "Email",
+              prefixIcon: Icons.mail_outline,
+              keyboardType: TextInputType.emailAddress,
+              validator: UserModel.validateEmail,
+            ),
+            const SizedBox(height: 12),
+            MyTextFormFieldWidget(
+              controller: passwordController,
+              labelText: "Password",
+              prefixIcon: Icons.lock_outline,
+              isObscure: true,
+              validator: (value) =>
+                  UserModel.validateRequired(value, "password"),
+            ),
+            ListenableBuilder(
+              listenable: viewModel,
+              builder: (context, _) => Column(
                 children: [
-                  const MyHeaderWidget(
-                    title: "Welcome back",
-                    subtitle: "Sign in to explore treks in Nepal",
+                  CheckboxListTile(
+                    value: viewModel.rememberMe,
+                    onChanged: (value) =>
+                        viewModel.setRememberMe(value ?? false),
+                    title: const Text("Remember me"),
+                    controlAffinity: ListTileControlAffinity.leading,
+                    contentPadding: EdgeInsets.zero,
                   ),
-                  const SizedBox(height: 32),
-                  MyTextFormFieldWidget(
-                    controller: emailController,
-                    labelText: "Email",
-                    prefixIcon: Icons.mail_outline,
-                    keyboardType: TextInputType.emailAddress,
-                    validator: UserModel.validateEmail,
-                  ),
-                  const SizedBox(height: 16),
-                  MyTextFormFieldWidget(
-                    controller: passwordController,
-                    labelText: "Password",
-                    prefixIcon: Icons.lock_outline,
-                    isObscure: true,
-                    validator: (value) =>
-                        UserModel.validateRequired(value, "password"),
-                  ),
-                  ListenableBuilder(
-                    listenable: viewModel,
-                    builder: (context, _) => Column(
-                      children: [
-                        Row(
-                          children: [
-                            Checkbox(
-                              value: viewModel.rememberMe,
-                              onChanged: (value) =>
-                                  viewModel.setRememberMe(value ?? false),
-                            ),
-                            const Text("Remember me"),
-                            const Spacer(),
-                            TextButton(
-                              onPressed: () => showMessage("Coming soon"),
-                              child: const Text("Forgot password?"),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 8),
-                        MyButtonWidget(
-                          text: "Sign In",
-                          onPressed: viewModel.isLoading ? null : login,
-                        ),
-                      ],
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: TextButton(
+                      onPressed: goToForgotPassword,
+                      child: const Text("Forgot password?"),
                     ),
                   ),
-                  const SizedBox(height: 16),
-                  TextButton(
-                    onPressed: goToSignup,
-                    child: const Text("Don't have an account? Create one"),
+                  const SizedBox(height: 8),
+                  MyButtonWidget(
+                    text: "Sign In",
+                    onPressed: viewModel.isLoading ? null : login,
                   ),
                 ],
               ),
             ),
-          ),
+            const SizedBox(height: 16),
+            const MyGoogleButtonWidget(),
+            const SizedBox(height: 16),
+            TextButton(
+              onPressed: goToSignup,
+              child: const Text("Don't have an account? Create one"),
+            ),
+          ],
         ),
       ),
     );

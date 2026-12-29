@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:trekmitra/pages/dashboard_page.dart';
+import 'package:trekmitra/repositories/local_auth_repository.dart';
 import 'package:trekmitra/pages/onboarding_page.dart';
 import 'package:trekmitra/widgets/my_header_widget.dart';
 
@@ -18,13 +20,20 @@ class _SplashPageState extends State<SplashPage> {
   @override
   void initState() {
     super.initState();
-    // 3 second paxi onboarding ma jane
-    _timer = Timer(const Duration(seconds: 3), () {
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(builder: (context) => const OnboardingPage()),
-      );
-    });
+    _timer = Timer(const Duration(seconds: 2), openNextPage);
+  }
+
+  // "Remember me" garera login bhako: dashboard, natra onboarding
+  Future<void> openNextPage() async {
+    final user = await LocalAuthRepository().currentUser();
+    if (!mounted) return;
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(
+        builder: (context) =>
+            user == null ? const OnboardingPage() : DashboardPage(user: user),
+      ),
+    );
   }
 
   @override

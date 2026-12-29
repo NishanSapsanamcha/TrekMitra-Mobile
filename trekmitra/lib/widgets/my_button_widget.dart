@@ -14,7 +14,6 @@ class MyButtonWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     return SizedBox(
       width: double.infinity,
-      height: 48,
       child: FilledButton(onPressed: onPressed, child: Text(text)),
     );
   }
