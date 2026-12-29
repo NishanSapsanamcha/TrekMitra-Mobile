@@ -3,39 +3,25 @@ import 'dart:math';
 
 import 'package:crypto/crypto.dart';
 
-// Security question ko list
-const List<String> securityQuestions = [
-  "What was the name of your first school?",
-  "In which town were you born?",
-  "What is your favourite mountain?",
-  "What was the name of your first pet?",
-];
-
 // User ko data ra business logic
 class UserModel {
   final String fullName;
   final String email;
   final String salt; // hash lai unique banaune random text
   final String passwordHash; // password kahile pani plain text ma save hudaina
-  final String securityQuestion;
-  final String securityAnswerHash;
 
   UserModel({
     required this.fullName,
     required this.email,
     required this.salt,
     required this.passwordHash,
-    required this.securityQuestion,
-    required this.securityAnswerHash,
   });
 
-  // Naya user banauda password ra answer hash garne
+  // Naya user banauda password hash garne
   factory UserModel.create({
     required String fullName,
     required String email,
     required String password,
-    required String securityQuestion,
-    required String securityAnswer,
   }) {
     final salt = generateSalt();
     return UserModel(
@@ -43,31 +29,12 @@ class UserModel {
       email: email.trim().toLowerCase(),
       salt: salt,
       passwordHash: hashText(password, salt),
-      securityQuestion: securityQuestion,
-      securityAnswerHash: hashText(normalizeAnswer(securityAnswer), salt),
     );
   }
 
   // Password milcha ki check garne
   bool checkPassword(String password) {
     return hashText(password, salt) == passwordHash;
-  }
-
-  // Security answer milcha ki check garne
-  bool checkAnswer(String answer) {
-    return hashText(normalizeAnswer(answer), salt) == securityAnswerHash;
-  }
-
-  // Password reset garda naya password ko hash sanga naya user
-  UserModel copyWithPassword(String newPassword) {
-    return UserModel(
-      fullName: fullName,
-      email: email,
-      salt: salt,
-      passwordHash: hashText(newPassword, salt),
-      securityQuestion: securityQuestion,
-      securityAnswerHash: securityAnswerHash,
-    );
   }
 
   // Phone ma save garna Map ma badalne
@@ -77,8 +44,6 @@ class UserModel {
       "email": email,
       "salt": salt,
       "passwordHash": passwordHash,
-      "securityQuestion": securityQuestion,
-      "securityAnswerHash": securityAnswerHash,
     };
   }
 
@@ -89,8 +54,6 @@ class UserModel {
       email: map["email"] as String,
       salt: map["salt"] as String,
       passwordHash: map["passwordHash"] as String,
-      securityQuestion: map["securityQuestion"] as String,
-      securityAnswerHash: map["securityAnswerHash"] as String,
     );
   }
 
@@ -104,11 +67,6 @@ class UserModel {
   // SHA-256 hash (salt + text)
   static String hashText(String text, String salt) {
     return sha256.convert(utf8.encode("$salt$text")).toString();
-  }
-
-  // "Pokhara " ra "pokhara" lai eutai answer manne
-  static String normalizeAnswer(String answer) {
-    return answer.trim().toLowerCase();
   }
 
   // ---------- Validation ----------
@@ -148,13 +106,6 @@ class UserModel {
     final error = validateRequired(value, "confirm password");
     if (error != null) return error;
     if (value != password) return "Passwords do not match";
-    return null;
-  }
-
-  static String? validateSecurityAnswer(String? value) {
-    final error = validateRequired(value, "your answer");
-    if (error != null) return error;
-    if (value!.trim().length < 2) return "Answer is too short";
     return null;
   }
 }

@@ -9,26 +9,24 @@ class SignupViewModel extends ChangeNotifier {
 
   final AuthRepository _repository;
 
-  // Chaneko security question
-  String? selectedQuestion;
-
-  void selectQuestion(String? value) {
-    selectedQuestion = value;
-    notifyListeners();
-  }
+  bool isLoading = false;
 
   Future<void> signUp({
     required String fullName,
     required String email,
     required String password,
-    required String securityAnswer,
-  }) {
-    return _repository.signUp(
-      fullName: fullName,
-      email: email,
-      password: password,
-      securityQuestion: selectedQuestion!,
-      securityAnswer: securityAnswer,
-    );
+  }) async {
+    isLoading = true;
+    notifyListeners();
+    try {
+      await _repository.signUp(
+        fullName: fullName,
+        email: email,
+        password: password,
+      );
+    } finally {
+      isLoading = false;
+      notifyListeners();
+    }
   }
 }

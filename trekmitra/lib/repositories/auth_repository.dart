@@ -7,10 +7,18 @@ abstract class AuthRepository {
     required String fullName,
     required String email,
     required String password,
-    required String securityQuestion,
-    required String securityAnswer,
   });
 
   // Email ra password milyo bhane user, natra null
-  Future<UserModel?> login(String email, String password);
+  // remember true bhaye app feri khulda login rahancha
+  Future<UserModel?> login(
+    String email,
+    String password, {
+    bool remember = false,
+  });
+
+  // "Remember me" garera login bhako user, natra null
+  Future<UserModel?> currentUser();
+
+  Future<void> logout();
 }

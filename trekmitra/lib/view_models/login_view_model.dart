@@ -22,7 +22,7 @@ class LoginViewModel extends ChangeNotifier {
     isLoading = true;
     notifyListeners();
     try {
-      return await _repository.login(email, password);
+      return await _repository.login(email, password, remember: rememberMe);
     } finally {
       isLoading = false;
       notifyListeners();
